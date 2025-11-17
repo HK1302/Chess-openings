@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chess Openings Trainer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(120deg, #1e3c72, #2a5298);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      color: white;
+      min-height: 100vh;
+    }
+
+    h1 {
+      margin-top: 20px;
+      text-shadow: 0 0 10px rgba(0,0,0,0.4);
+    }
+
+    #infoBox {
+      width: 80%;
+      max-width: 800px;
+      background: rgba(255,255,255,0.15);
+      padding: 20px;
+      margin-top: 20px;
+      border-radius: 10px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 0 20px rgba(0,0,0,0.4);
+    }
+
+    #infoBox h2 {
+      margin-top: 0;
+    }
+
+    #board {
+      width: 400px;
+      height: 400px;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      border: 4px solid #000;
+      margin-top: 20px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.6);
+    }
+
+    .square {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 32px;
+      user-select: none;
+    }
+
+    .light { background: #f0d9b5; }
+    .dark { background: #b58863; }
+
+    #openingSelector {
+      margin-top: 20px;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 6px;
+    }
+
+    #moveBtn {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background: #000;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 6px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.4);
+    }
+
+    #moveBtn:hover { background: #333; }
+  .piece { width: 100%; height: 100%; border-radius: 4px; }
+.piece.white { background: white; }
+.piece.black { background: black; }
+
+</style>
+</head>
+<body>
+
+  <h1>Chess Openings Trainer</h1>
+
+  <select id="openingSelector">
+    <option value="ruy">Ruy Lopez</option>
+    <option value="sicilian">Sicilian Defence</option>
+    <option value="qg">Queen's Gambit</option>
+    <option value="london">London System</option>
+    <option value="kg">King's Gambit</option>
+    <option value="italian">Italian Game</option>
+  </select>
+
+  <button id="moveBtn">Play Next Move</button>
+
+  <div id="board"></div>
+
+  <div id="infoBox">
+    <h2 id="openingTitle">Opening Theory</h2>
+    <p id="openingText">Select an opening to see the explanation.</p>
+    <h3>Sample GM Game:</h3>
+    <p id="gmGame">—</p>
+  </div>
+
+  <script>
+    const board = document.getElementById("board");
+
+    function generateBoard() {
+      board.innerHTML = "";
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const square = document.createElement("div");
+          square.classList.add("square");
+          const isLight = (r + c) % 2 === 0;
+          square.classList.add(isLight ? "light" : "dark");
+          board.appendChild(square);
+        }
+      }
+    }
+
+    generateBoard();
+
+    const pieces = {
+      P: "♙", R: "♖", N: "♘", B: "♗", Q: "♕", K: "♔",
+      p: "♟", r: "♜", n: "♞", b: "♝", q: "♛", k: "♚"
+    };
+
+    let squares = [];
+    function resetPosition() {
+      const initial = [
+        "rnbqkbnr",
+        "pppppppp",
+        "........",
+        "........",
+        "........",
+        "........",
+        "PPPPPPPP",
+        "RNBQKBNR"
+      ];
+      squares = initial.map(row => row.split(""));
+      renderPieces();
+    }
+
+    function renderPieces() {
+      const allSquares = document.querySelectorAll(".square");
+      allSquares.forEach((sq, index) => {
+        sq.textContent = "";
+        const r = Math.floor(index / 8);
+        const c = index % 8;
+        const piece = squares[r][c];
+        if (piece !== ".") sq.textContent = pieces[piece];
+      });
+    }
+
+    const openings = {
+      ruy: {
+        moves: ["e2e4", "e7e5", "g1f3", "b8c6", "f1b5"],
+        title: "Ruy Lopez (Spanish Opening)",
+        text: "The Ruy Lopez is one of the oldest and most respected openings in chess. White begins by controlling the center with e4, developing the knight to f3, and placing the bishop on b5 to pressure Black’s knight. This leads to rich strategic battles with deep positional themes such as pawn structure and piece activity.",
+        gm: "Fischer vs Spassky, 1972 — Fischer showcases perfect positional play."
+      },
+
+      sicilian: {
+        moves: ["e2e4", "c7c5", "g1f3", "d7d6"],
+        title: "Sicilian Defence",
+        text: "The Sicilian is the most aggressive reply to 1.e4. Black avoids symmetrical play and immediately fights for central influence. This opening leads to sharp positions where both sides have winning chances, and it remains the most deeply studied opening in chess theory.",
+        gm: "Kasparov vs Topalov, 1999 — The Immortal Sicilian Attack."
+      },
+
+      qg: {
+        moves: ["d2d4", "d7d5", "c2c4"],
+        title: "Queen's Gambit",
+        text: "The Queen's Gambit offers a pawn to distract Black’s central pawn and gain space. It leads to strategic games with long-term plans, pawn majorities, and positional pressure. It remains a favorite at all levels of play.",
+        gm: "Carlsen vs Anand, 2014 — Carlsen demonstrates superb technique."
+      },
+
+      london: {
+        moves: ["d2d4", "d7d5", "g1f3", "g8f6", "c1f4"],
+        title: "London System",
+        text: "The London System is a flexible, easy-to-learn opening that focuses on solid development and central control. White builds a strong structure with d4, Nf3, and Bf4, avoiding heavy theory while enabling powerful middlegame attacks—especially against unprepared opponents.",
+        gm: "Gata Kamsky has used the London frequently at top level with great success."
+      },
+
+      kg: {
+        moves: ["e2e4", "e7e5", "f2f4"],
+        title: "King's Gambit",
+        text: "The King's Gambit is one of the most romantic and aggressive openings in chess history. By sacrificing the f‑pawn, White opens lines toward Black’s king and aims for rapid development and a fierce attack. Games become tactical and sharp immediately.",
+        gm: "Morfy vs Anderssen — Classic King's Gambit attacking masterpiece."
+      },
+
+      italian: {
+        moves: ["e2e4", "e7e5", "g1f3", "b8c6", "f1c4"],
+        title: "Italian Game",
+        text: "The Italian Game leads to open, tactical positions with quick development and direct attacks on the weak f7 square. It is one of the best openings for beginners to learn fundamental principles while still being used by grandmasters.",
+        gm: "Carlsen vs Vachier-Lagrave, 2017 — A modern Italian masterpiece."
+      }
+    };
+
+    let moveIndex = 0;
+
+    function applyMove(move) {
+      const file = { a:0,b:1,c:2,d:3,e:4,f:5,g:6,h:7 };
+      const fromCol = file[move[0]];
+      const fromRow = 8 - Number(move[1]);
+      const toCol = file[move[2]];
+      const toRow = 8 - Number(move[3]);
+
+      const piece = squares[fromRow][fromCol];
+      squares[fromRow][fromCol] = ".";
+      squares[toRow][toCol] = piece;
+
+      renderPieces();
+    }
+
+    function showOpeningInfo(openingKey) {
+      const o = openings[openingKey];
+      document.getElementById("openingTitle").textContent = o.title;
+      document.getElementById("openingText").textContent = o.text;
+      document.getElementById("gmGame").textContent = o.gm;
+    }
+
+    function nextMove() {
+      const openingKey = document.getElementById("openingSelector").value;
+      const opening = openings[openingKey];
+
+      if (moveIndex >= opening.moves.length) {
+        alert("Opening complete!");
+        return;
+      }
+
+      applyMove(opening.moves[moveIndex]);
+      moveIndex++;
+    }
+
+    document.getElementById("moveBtn").onclick = nextMove;
+    document.getElementById("openingSelector").onchange = function() {
+      moveIndex = 0;
+      resetPosition();
+      showOpeningInfo(this.value);
+    };
+
+    resetPosition();
+    showOpeningInfo("ruy");
+  </script>
+</body>
+</html>
